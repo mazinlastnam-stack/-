@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>باندا | منصة حياتي الشاملة</title>
+    <!-- Chart.js للرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ========== الأساسيات ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-color: #191919;
+            --card-bg: #15171B;
+            --primary-yellow: #3777D4;
+            --text-gray: #A0A0A0;
+            --border-light: #2A2E33;
+            --error-red: #FF6B92;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ========== شاشة تسجيل الدخول ========== */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .login-card {
+            background: linear-gradient(145deg, #1A1E22, #0A0B0E);
+            width: 400px;
+            max-width: 90%;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            text-align: center;
+            border: 1px solid var(--primary-yellow);
+        }
+
+        .panda-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--primary-yellow);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .panda-icon img {
+            width: 90%;
+        }
+
+        .login-card h2 {
+            color: var(--primary-yellow);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-card p {
+            color: var(--text-gray);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .password-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--primary-yellow);
+            border-radius: 30px;
+            padding: 14px 20px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .password-input:focus {
+            border-width: 2px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--primary-yellow);
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #0d130d;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .login-btn:hover {
+            background: transparent;
+            color: var(--primary-yellow);
+            border-color: var(--primary-yellow);
+        }
+
+        .error-message {
+            color: var(--error-red);
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        /* ========== القائمة الجانبية (تظهر بعد الدخول) ========== */
+        #mainApp {
+            display: none;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1a221a;
+            border-left: 2px solid var(--primary-yellow);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-header {
+            padding: 30px 20px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary-yellow);
+            font-size: 1.8rem;
+        }
+
+        .sidebar-header p {
+            color: var(--text-gray);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-btn {
+            background: transparent;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-btn i {
+            width: 24px;
+            font-size: 1.3rem;
+            color: var(--primary-yellow);
+        }
+
+        .sidebar-btn:hover {
+            background: #2a332a;
+            border-color: var(--primary-yellow);
+            transform: translateX(-5px);
+            color: white;
+        }
+
+        .sidebar-btn.active {
+            background: var(--primary-yellow);
+            color: #0d130d;
+        }
+        .sidebar-btn.active i {
+            color: #0d130d;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 2px solid var(--border-light);
+            color: var(--text-gray);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* ========== المحتوى الرئيسي ========== */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .main-content h1 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: var(--primary-yellow);
+            font-size: 2.5rem;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        /* الأقسام (dashboard) */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        /* البطاقات */
+        .card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 28px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.6), 0 0 0 2px var(--border-light) inset;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 35px rgba(0,0,0,0.7), 0 0 0 2px var(--primary-yellow) inset;
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--primary-yellow);
+            padding-bottom: 10px;
+            color: var(--primary-yellow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input, textarea, select, button {
+            background: #1F252A;
+            border: 2px solid var(--border-light);
+            padding: 14px 20px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: 0.2s;
+        }
+
+        textarea {
+            border-radius: 30px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: left 18px center;
+            padding-left: 50px;
+        }
+
+        button {
+            background: var(--primary-yellow);
+            border: 1px solid var(--primary-yellow);
+            color: #0d130d;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #1F5C7A;
+        }
+
+        button:hover {
+            background: transparent;
+            color: var(--primary-yellow);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 0 #1F617A;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #1F427A;
+        }
+
+        .list-item {
+            background: #1f2a1f;
+            padding: 14px 20px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+            border: 1px solid var(--border-light);
+            transition: 0.2s;
+        }
+
+        .list-item:hover {
+            background: #2A3237;
+        }
+
+        .task-text, .habit-name, .item-title {
+            flex-grow: 1;
+            margin: 0 12px;
+            word-break: break-word;
+            font-size: 1.05rem;
+        }
+
+        .task-done {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .delete-btn, .habit-check, .edit-btn {
+            background: #2E404A;
+            border: none;
+            color: #B0D3FF;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            box-shadow: 0 5px 0 #1F252D;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 5px;
+            transition: 0.1s;
+            border: 1px solid #4F617A;
+        }
+
+        .delete-btn:hover {
+            background: #3F456B;
+            transform: scale(1.05);
+        }
+
+        .edit-btn {
+            background: #2e4a5a;
+            color: #a0d0ff;
+            border-color: #4f7b9c;
+        }
+
+        .habit-check {
+            background: #2E3C4A;
+            color: #A0C5FF;
+            border-color: #4F6A9C;
+        }
+
+        .habit-check.active {
+            background: #3B4D6E;
+            box-shadow: inset 0 5px 0 #1D263A;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0 10px;
+            font-size: 1.2rem;
+            background: #1F232A;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid var(--border-light);
+        }
+
+        .progress-bar {
+            background: #1F232A;
+            height: 24px;
+            border-radius: 50px;
+            box-shadow: inset 0 5px 10px #0f1a24;
+            margin: 15px 0;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-yellow), #116DD6);
+            border-radius: 50px;
+            width: 0%;
+            transition: width 0.5s;
+            box-shadow: 0 0 10px var(--primary-yellow);
+        }
+
+        .balance {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            color: var(--primary-yellow);
+            text-shadow: 0 0 10px #116DD6;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row input, .row select {
+            margin-bottom: 0;
+        }
+
+        /* التقويم */
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .calendar-day {
+            background: #1f2a1f;
+            text-align: center;
+            padding: 12px 0;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0F1A24;
+            border: 1px solid var(--border-light);
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .calendar-day:hover {
+            background: #2F4A60;
+            transform: scale(0.95);
+        }
+
+        .calendar-day.today {
+            background: var(--primary-yellow);
+            color: #0D0F13;
+        }
+
+        .calendar-day.has-event {
+            border: 3px solid var(--primary-yellow);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            background: #1F242A;
+            border-radius: 40px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="panda-icon">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23333333'/%3E%3Ccircle cx='30' cy='40' r='8' fill='white'/%3E%3Ccircle cx='70' cy='40' r='8' fill='white'/%3E%3Ccircle cx='34' cy='42' r='3' fill='black'/%3E%3Ccircle cx='66' cy='42' r='3' fill='black'/%3E%3Ccircle cx='50' cy='65' r='10' fill='%23d4af37'/%3E%3Cpath d='M30 75 Q50 90 70 75' stroke='%23d4af37' stroke-width='5' fill='none' /%3E%3C/svg%3E" alt="Panda">
+            </div>
+            <h2>مرحباً بعودتك</h2>
+            <p>مساحتك الشخصية تحتاج كلمة سر</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="أدخل كلمة السر" autofocus>
+            <label class="remember-me">
+                <input type="checkbox" id="rememberMe"> تذكرني لمدة 24 ساعة
+            </label>
+            <button class="login-btn" id="loginBtn">دخول</button>
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي (يظهر بعد تسجيل الدخول) -->
+    <div id="mainApp">
+        <!-- القائمة الجانبية -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌟 حياتي</h2>
+                <p>منصة شاملة</p>
+            </div>
+            <div class="sidebar-nav" id="sidebarNav">
+                <button class="sidebar-btn active" data-tab="main"><i class="fas fa-home"></i> الرئيسية</button>
+                <button class="sidebar-btn" data-tab="time"><i class="fas fa-calendar-alt"></i> الوقت والتقويم</button>
+                <button class="sidebar-btn" data-tab="habits"><i class="fas fa-chart-line"></i> العادات</button>
+                <button class="sidebar-btn" data-tab="finance"><i class="fas fa-wallet"></i> المالية</button>
+                <button class="sidebar-btn" data-tab="reading"><i class="fas fa-book"></i> قراءة وأفلام</button>
+                <button class="sidebar-btn" data-tab="projects"><i class="fas fa-tasks"></i> مشاريع وعناية</button>
+                <button class="sidebar-btn" data-tab="diary"><i class="fas fa-pen"></i> يوميات</button>
+                <button class="sidebar-btn" data-tab="analytics"><i class="fas fa-chart-pie"></i> تحليلات</button>
+                <button class="sidebar-btn" data-tab="settings"><i class="fas fa-cog"></i> إعدادات</button>
+            </div>
+            <div class="sidebar-footer">
+                جميع البيانات محفوظة محلياً
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <h1>🌟 منصة حياتي الشاملة</h1>
+            
+            <!-- القسم الرئيسي -->
+            <div id="tab-main" class="dashboard active">
+                <div class="card">
+                    <h2>✅ المهام اليومية</h2>
+                    <div class="row">
+                        <input type="text" id="taskInput" placeholder="مهمة جديدة...">
+                        <button id="addTaskBtn" style="width: auto;">➕</button>
+                    </div>
+                    <div id="tasksList"></div>
+                    <div class="stats">
+                        <span>الإنجاز: <span id="tasksDone">0</span>/<span id="tasksTotal">0</span></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="taskProgress" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>🔁 عادات يومية</h2>
+                    <div class="row">
+                        <input type="text" id="quickHabitInput" placeholder="عادة جديدة...">
+                        <button id="addQuickHabitBtn" style="width: auto;">➕</button>
+                    </div>
+                    <div id="quickHabitsList"></div>
+                </div>
+                <div class="card">
+                    <h2>📝 مفكرة سريعة</h2>
+                    <textarea id="noteContent" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+                    <button id="saveNoteBtn">💾 حفظ الملاحظة</button>
+                </div>
+                <div class="card">
+                    <h2>💰 ملخص الميزانية</h2>
+                    <div class="balance" id="quickBalance">0</div>
+                    <canvas id="miniBudgetChart" width="300" height="150" style="max-height:150px;"></canvas>
+                </div>
+            </div>
+
+            <!-- قسم الوقت والتقويم -->
+            <div id="tab-time" class="dashboard">
+                <div class="card">
+                    <h2>📅 التقويم والمواعيد</h2>
+                    <div class="calendar" id="calendarGrid"></div>
+                    <div class="row">
+                        <input type="date" id="eventDate">
+                        <input type="text" id="eventTitle" placeholder="عنوان الموعد">
+                    </div>
+                    <div class="row">
+                        <select id="eventRepeat">
+                            <option value="none">لا يتكرر</option>
+                            <option value="daily">يومياً</option>
+                            <option value="weekly">أسبوعياً</option>
+                            <option value="monthly">شهرياً</option>
+                        </select>
+                        <button id="addEventBtn">➕ إضافة موعد</button>
+                    </div>
+                    <div id="eventsList"></div>
+                </div>
+                <div class="card">
+                    <h2>⏰ المهام المتكررة</h2>
+                    <div class="row">
+                        <input type="text" id="recurringTaskInput" placeholder="مهمة متكررة">
+                        <select id="recurringTaskFreq">
+                            <option value="daily">يومي</option>
+                            <option value="weekly">أسبوعي</option>
+                            <option value="monthly">شهري</option>
+                        </select>
+                        <button id="addRecurringTaskBtn">➕</button>
+                    </div>
+                    <div id="recurringTasksList"></div>
+                </div>
+            </div>
+
+            <!-- قسم العادات المتقدمة -->
+            <div id="tab-habits" class="dashboard">
+                <div class="card">
+                    <h2>📊 عادات (قابلة للتخصيص)</h2>
+                    <div class="row">
+                        <input type="text" id="habitNameInput" placeholder="اسم العادة">
+                        <select id="habitPeriod">
+                            <option value="daily">يومي</option>
+                            <option value="weekly">أسبوعي</option>
+                            <option value="monthly">شهري</option>
+                        </select>
+                        <button id="addHabitBtn">➕</button>
+                    </div>
+                    <div id="habitsListFull"></div>
+                </div>
+            </div>
+
+            <!-- قسم المالية -->
+            <div id="tab-finance" class="dashboard">
+                <div class="card">
+                    <h2>💰 الميزانية</h2>
+                    <div class="balance" id="balanceDisplay">0</div>
+                    <div class="row">
+                        <input type="number" id="incomeInput" placeholder="دخل">
+                        <button id="addIncomeBtn">➕ دخل</button>
+                    </div>
+                    <div class="row">
+                        <input type="number" id="expenseInput" placeholder="مصروف">
+                        <button id="addExpenseBtn">➖ مصروف</button>
+                    </div>
+                    <div id="transactionsList" style="max-height:150px; overflow-y:auto;"></div>
+                </div>
+                <div class="card">
+                    <h2>🎯 الأهداف</h2>
+                    <input type="text" id="goalName" placeholder="اسم الهدف" value="توفير مبلغ">
+                    <input type="number" id="goalTarget" placeholder="القيمة المستهدفة" value="1000">
+                    <input type="number" id="goalCurrent" placeholder="المبلغ الحالي" value="0">
+                    <button id="updateGoalBtn">تحديث الهدف</button>
+                    <div class="stats">
+                        <span>التقدم: <span id="goalPercent">0</span>%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="goalProgress" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم القراءة والأفلام -->
+            <div id="tab-reading" class="dashboard">
+                <div class="card">
+                    <h2>📚 الكتب</h2>
+                    <div class="row">
+                        <input type="text" id="bookTitle" placeholder="عنوان الكتاب">
+                        <select id="bookStatus">
+                            <option value="want">أريد قراءته</option>
+                            <option value="reading">أقرأ الآن</option>
+                            <option value="read">منتهي</option>
+                        </select>
+                        <button id="addBookBtn">➕</button>
+                    </div>
+                    <div id="booksList"></div>
+                </div>
+                <div class="card">
+                    <h2>🎬 أفلام/مسلسلات</h2>
+                    <div class="row">
+                        <input type="text" id="movieTitle" placeholder="العنوان">
+                        <select id="movieStatus">
+                            <option value="want">أريد مشاهدته</option>
+                            <option value="watching">أشاهد الآن</option>
+                            <option value="watched">منتهي</option>
+                        </select>
+                        <button id="addMovieBtn">➕</button>
+                    </div>
+                    <div id="moviesList"></div>
+                </div>
+            </div>
+
+            <!-- قسم المشاريع والعناية -->
+            <div id="tab-projects" class="dashboard">
+                <div class="card">
+                    <h2>🚀 المشاريع</h2>
+                    <div class="row">
+                        <input type="text" id="projectName" placeholder="اسم المشروع">
+                        <button id="addProjectBtn">➕</button>
+                    </div>
+                    <div id="projectsList"></div>
+                </div>
+                <div class="card">
+                    <h2>🧘 روتين العناية</h2>
+                    <div class="row">
+                        <input type="text" id="selfCareInput" placeholder="نشاط (مثلاً: تمشيط البشرة)">
+                        <button id="addSelfCareBtn">➕</button>
+                    </div>
+                    <div id="selfCareList"></div>
+                </div>
+            </div>
+
+            <!-- قسم اليوميات -->
+            <div id="tab-diary" class="dashboard">
+                <div class="card">
+                    <h2>📖 دفتر اليوميات</h2>
+                    <input type="date" id="diaryDate" value="">
+                    <textarea id="diaryEntry" placeholder="ماذا حدث اليوم؟..."></textarea>
+                    <button id="saveDiaryBtn">💾 حفظ اليومية</button>
+                    <div id="diaryEntriesList"></div>
+                </div>
+            </div>
+
+            <!-- قسم التحليلات -->
+            <div id="tab-analytics" class="dashboard">
+                <div class="card">
+                    <h2>📊 تقدم العادات (آخر 7 أيام)</h2>
+                    <canvas id="habitsChart" width="400" height="200"></canvas>
+                </div>
+                <div class="card">
+                    <h2>💰 توزيع المصروفات</h2>
+                    <canvas id="expenseChart" width="400" height="200"></canvas>
+                </div>
+                <div class="card">
+                    <h2>📈 تقدم الهدف المالي</h2>
+                    <canvas id="goalChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- قسم الإعدادات -->
+            <div id="tab-settings" class="dashboard">
+                <div class="card">
+                    <h2>⚙️ الإعدادات</h2>
+                    <button id="exportDataBtn">📤 تصدير البيانات (JSON)</button>
+                    <button id="importDataBtn" style="margin-top:10px;">📥 استيراد البيانات</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none;">
+                    <hr style="margin:20px 0; border-color:var(--border-light);">
+                    <h3>تغيير كلمة المرور</h3>
+                    <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة">
+                    <button id="changePasswordBtn">تغيير</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ======================== الحماية بكلمة مرور ========================
+            const PASSWORD_KEY = 'panda_master_password';
+            let savedPassword = localStorage.getItem(PASSWORD_KEY) || 'panda@2025';  // الافتراضية
+            const rememberDuration = 24 * 60 * 60 * 1000; // 24 ساعة
+
+            const loginOverlay = document.getElementById('loginOverlay');
+            const mainApp = document.getElementById('mainApp');
+            const passwordInput = document.getElementById('passwordInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const rememberMe = document.getElementById('rememberMe');
+
+            function checkStoredLogin() {
+                const stored = localStorage.getItem('panda_auth');
+                if (stored) {
+                    try {
+                        const auth = JSON.parse(stored);
+                        if (auth.authenticated && Date.now() < auth.expiry) {
+                            showApp();
+                        } else {
+                            localStorage.removeItem('panda_auth');
+                            showLogin();
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('panda_auth');
+                        showLogin();
+                    }
+                } else if (sessionStorage.getItem('panda_auth_session') === 'true') {
+                    showApp();
+                } else {
+                    showLogin();
+                }
+            }
+
+            function showApp() {
+                loginOverlay.style.display = 'none';
+                mainApp.style.display = 'flex';
+                loadAllData();  // تحميل البيانات بعد تسجيل الدخول
+            }
+
+            function showLogin() {
+                loginOverlay.style.display = 'flex';
+                mainApp.style.display = 'none';
+                passwordInput.value = '';
+                errorMessage.textContent = '';
+            }
+
+            function attemptLogin() {
+                const pwd = passwordInput.value.trim();
+                if (pwd === savedPassword) {
+                    errorMessage.textContent = '';
+
+                    if (rememberMe.checked) {
+                        const authData = {
+                            authenticated: true,
+                            expiry: Date.now() + rememberDuration
+                        };
+                        localStorage.setItem('panda_auth', JSON.stringify(authData));
+                    } else {
+                        sessionStorage.setItem('panda_auth_session', 'true');
+                    }
+
+                    showApp();
+                } else {
+                    errorMessage.textContent = '❌ كلمة السر غير صحيحة، حاول مرة أخرى.';
+                }
+            }
+
+            loginBtn.addEventListener('click', attemptLogin);
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') attemptLogin();
+            });
+
+            // ======================== هيكل البيانات ========================
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            let quickHabits = JSON.parse(localStorage.getItem('quickHabits')) || [];
+            let note = localStorage.getItem('note') || '';
+            let balance = parseFloat(localStorage.getItem('balance')) || 0;
+            let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            let goal = JSON.parse(localStorage.getItem('goal')) || { name: 'توفير مبلغ', target: 1000, current: 0 };
+            let events = JSON.parse(localStorage.getItem('events')) || [];
+            let recurringTasks = JSON.parse(localStorage.getItem('recurringTasks')) || [];
+            let habits = JSON.parse(localStorage.getItem('habits')) || [];
+            let books = JSON.parse(localStorage.getItem('books')) || [];
+            let movies = JSON.parse(localStorage.getItem('movies')) || [];
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            let selfCare = JSON.parse(localStorage.getItem('selfCare')) || [];
+            let diaries = JSON.parse(localStorage.getItem('diaries')) || {};
+
+            let habitsChart, expenseChart, goalChart, miniBudgetChart;
+
+            function loadAllData() {
+                renderTasks();
+                renderQuickHabits();
+                renderNote();
+                renderBudget();
+                renderGoal();
+                renderEvents();
+                renderRecurringTasks();
+                renderHabitsFull();
+                renderBooks();
+                renderMovies();
+                renderProjects();
+                renderSelfCare();
+                renderDiary();
+                renderCalendar();
+                updateCharts();
+            }
+
+            // ========== المهام اليومية ==========
+            function renderTasks() {
+                const list = document.getElementById('tasksList');
+                if (!list) return;
+                list.innerHTML = '';
+                tasks.forEach((task, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span class="task-text ${task.done ? 'task-done' : ''}">${task.text}</span>
+                        <button class="delete-btn" onclick="toggleTask(${index})">${task.done ? '↩️' : '✅'}</button>
+                        <button class="delete-btn" onclick="deleteTask(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+                updateTasksStats();
+            }
+            window.toggleTask = function(index) {
+                tasks[index].done = !tasks[index].done;
+                saveTasks();
+                renderTasks();
+            };
+            window.deleteTask = function(index) {
+                tasks.splice(index, 1);
+                saveTasks();
+                renderTasks();
+            };
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+            function updateTasksStats() {
+                const total = tasks.length;
+                const done = tasks.filter(t => t.done).length;
+                document.getElementById('tasksTotal').innerText = total;
+                document.getElementById('tasksDone').innerText = done;
+                const percent = total ? (done / total) * 100 : 0;
+                document.getElementById('taskProgress').style.width = percent + '%';
+            }
+
+            // ========== العادات السريعة ==========
+            function renderQuickHabits() {
+                const list = document.getElementById('quickHabitsList');
+                if (!list) return;
+                list.innerHTML = '';
+                quickHabits.forEach((habit, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span class="habit-name">${habit.name}</span>
+                        <button class="habit-check ${habit.done ? 'active' : ''}" onclick="toggleQuickHabit(${index})">${habit.done ? '✔️' : '⭕'}</button>
+                        <button class="delete-btn" onclick="deleteQuickHabit(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.toggleQuickHabit = function(index) {
+                quickHabits[index].done = !quickHabits[index].done;
+                saveQuickHabits();
+                renderQuickHabits();
+            };
+            window.deleteQuickHabit = function(index) {
+                quickHabits.splice(index, 1);
+                saveQuickHabits();
+                renderQuickHabits();
+            };
+            function saveQuickHabits() {
+                localStorage.setItem('quickHabits', JSON.stringify(quickHabits));
+            }
+
+            // ========== المفكرة ==========
+            function renderNote() {
+                document.getElementById('noteContent').value = note;
+            }
+
+            // ========== الميزانية ==========
+            function renderBudget() {
+                document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+                document.getElementById('quickBalance').innerText = balance.toFixed(2);
+                const list = document.getElementById('transactionsList');
+                list.innerHTML = '';
+                transactions.slice(-5).reverse().forEach(t => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.style.padding = '8px 12px';
+                    div.innerHTML = `
+                        <span>${t.desc} : ${t.amount} SDG</span>
+                        <span style="color:${t.type === 'دخل' ? '#9fdf9f' : '#ffb0b0'}">${t.type}</span>
+                    `;
+                    list.appendChild(div);
+                });
+
+                // رسم بياني صغير
+                const ctx = document.getElementById('miniBudgetChart')?.getContext('2d');
+                if (ctx) {
+                    if (miniBudgetChart) miniBudgetChart.destroy();
+                    miniBudgetChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['دخل', 'مصروف'],
+                            datasets: [{
+                                data: [
+                                    transactions.filter(t => t.type === 'دخل').reduce((a,b) => a + b.amount, 0),
+                                    transactions.filter(t => t.type === 'مصروف').reduce((a,b) => a + b.amount, 0)
+                                ],
+                                backgroundColor: ['#7ac0c0', '#ffb0b0']
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: true }
+                    });
+                }
+            }
+            function saveBudget() {
+                localStorage.setItem('balance', balance);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+            }
+
+            // ========== الهدف ==========
+            function renderGoal() {
+                document.getElementById('goalName').value = goal.name;
+                document.getElementById('goalTarget').value = goal.target;
+                document.getElementById('goalCurrent').value = goal.current;
+                const percent = goal.target > 0 ? (goal.current / goal.target) * 100 : 0;
+                document.getElementById('goalPercent').innerText = percent.toFixed(1);
+                document.getElementById('goalProgress').style.width = percent + '%';
+            }
+            function saveGoal() {
+                localStorage.setItem('goal', JSON.stringify(goal));
+            }
+
+            // ========== التقويم والمواعيد ==========
+            function renderCalendar() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                
+                let grid = document.getElementById('calendarGrid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                const weekDays = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+                weekDays.forEach(day => {
+                    let div = document.createElement('div');
+                    div.className = 'calendar-day';
+                    div.style.background = '#2e4053';
+                    div.style.cursor = 'default';
+                    div.innerText = day;
+                    grid.appendChild(div);
+                });
+                for (let i = 0; i < firstDay; i++) {
+                    let div = document.createElement('div');
+                    div.className = 'calendar-day';
+                    div.style.background = 'transparent';
+                    div.style.boxShadow = 'none';
+                    grid.appendChild(div);
+                }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    let div = document.createElement('div');
+                    div.className = 'calendar-day';
+                    if (d === now.getDate()) div.classList.add('today');
+                    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                    if (events.some(e => e.date === dateStr)) div.classList.add('has-event');
+                    div.innerText = d;
+                    div.onclick = () => showEventsForDate(dateStr);
+                    grid.appendChild(div);
+                }
+            }
+
+            function showEventsForDate(date) {
+                const dayEvents = events.filter(e => e.date === date);
+                alert(dayEvents.length ? dayEvents.map(e => e.title).join('\n') : 'لا توجد مواعيد');
+            }
+
+            function renderEvents() {
+                const list = document.getElementById('eventsList');
+                if (!list) return;
+                list.innerHTML = '';
+                events.slice(-10).reverse().forEach((ev, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${ev.date} - ${ev.title} (${ev.repeat})</span>
+                        <button class="delete-btn" onclick="deleteEvent(${events.indexOf(ev)})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.deleteEvent = function(index) {
+                events.splice(index, 1);
+                localStorage.setItem('events', JSON.stringify(events));
+                renderEvents();
+                renderCalendar();
+            };
+
+            // ========== المهام المتكررة ==========
+            function renderRecurringTasks() {
+                const list = document.getElementById('recurringTasksList');
+                if (!list) return;
+                list.innerHTML = '';
+                recurringTasks.forEach((task, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${task.title} (${task.frequency})</span>
+                        <button class="habit-check" onclick="markRecurringDone(${index})">✔️</button>
+                        <button class="delete-btn" onclick="deleteRecurring(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.markRecurringDone = function(index) {
+                recurringTasks[index].lastDone = new Date().toISOString().split('T')[0];
+                localStorage.setItem('recurringTasks', JSON.stringify(recurringTasks));
+                renderRecurringTasks();
+            };
+            window.deleteRecurring = function(index) {
+                recurringTasks.splice(index, 1);
+                localStorage.setItem('recurringTasks', JSON.stringify(recurringTasks));
+                renderRecurringTasks();
+            };
+
+            // ========== العادات المتقدمة ==========
+            function renderHabitsFull() {
+                const list = document.getElementById('habitsListFull');
+                if (!list) return;
+                list.innerHTML = '';
+                habits.forEach((habit, index) => {
+                    const today = new Date().toISOString().split('T')[0];
+                    const doneToday = habit.logs && habit.logs.includes(today);
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${habit.name} (${habit.period})</span>
+                        <button class="habit-check ${doneToday ? 'active' : ''}" onclick="toggleHabitLog(${index})">${doneToday ? '✔️' : '⭕'}</button>
+                        <button class="delete-btn" onclick="deleteHabit(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.toggleHabitLog = function(index) {
+                const habit = habits[index];
+                const today = new Date().toISOString().split('T')[0];
+                if (!habit.logs) habit.logs = [];
+                const pos = habit.logs.indexOf(today);
+                if (pos === -1) habit.logs.push(today);
+                else habit.logs.splice(pos, 1);
+                localStorage.setItem('habits', JSON.stringify(habits));
+                renderHabitsFull();
+            };
+            window.deleteHabit = function(index) {
+                habits.splice(index, 1);
+                localStorage.setItem('habits', JSON.stringify(habits));
+                renderHabitsFull();
+            };
+
+            // ========== الكتب ==========
+            function renderBooks() {
+                const list = document.getElementById('booksList');
+                if (!list) return;
+                list.innerHTML = '';
+                books.forEach((book, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${book.title} [${book.status}]</span>
+                        <button class="edit-btn" onclick="editBook(${index})">✏️</button>
+                        <button class="delete-btn" onclick="deleteBook(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.deleteBook = function(index) {
+                books.splice(index, 1);
+                localStorage.setItem('books', JSON.stringify(books));
+                renderBooks();
+            };
+            window.editBook = function(index) {
+                const newStatus = prompt('أدخل الحالة الجديدة (want, reading, read)');
+                if (newStatus && ['want','reading','read'].includes(newStatus)) {
+                    books[index].status = newStatus;
+                    localStorage.setItem('books', JSON.stringify(books));
+                    renderBooks();
+                }
+            };
+
+            // ========== الأفلام ==========
+            function renderMovies() {
+                const list = document.getElementById('moviesList');
+                if (!list) return;
+                list.innerHTML = '';
+                movies.forEach((movie, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${movie.title} [${movie.status}]</span>
+                        <button class="edit-btn" onclick="editMovie(${index})">✏️</button>
+                        <button class="delete-btn" onclick="deleteMovie(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.deleteMovie = function(index) {
+                movies.splice(index, 1);
+                localStorage.setItem('movies', JSON.stringify(movies));
+                renderMovies();
+            };
+            window.editMovie = function(index) {
+                const newStatus = prompt('أدخل الحالة الجديدة (want, watching, watched)');
+                if (newStatus && ['want','watching','watched'].includes(newStatus)) {
+                    movies[index].status = newStatus;
+                    localStorage.setItem('movies', JSON.stringify(movies));
+                    renderMovies();
+                }
+            };
+
+            // ========== المشاريع ==========
+            function renderProjects() {
+                const list = document.getElementById('projectsList');
+                if (!list) return;
+                list.innerHTML = '';
+                projects.forEach((proj, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${proj.name}</span>
+                        <button class="edit-btn" onclick="addProjectTask(${index})">➕ مهمة</button>
+                        <button class="delete-btn" onclick="deleteProject(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.deleteProject = function(index) {
+                projects.splice(index, 1);
+                localStorage.setItem('projects', JSON.stringify(projects));
+                renderProjects();
+            };
+            window.addProjectTask = function(index) {
+                const task = prompt('أدخل مهمة فرعية');
+                if (task) {
+                    if (!projects[index].tasks) projects[index].tasks = [];
+                    projects[index].tasks.push(task);
+                    localStorage.setItem('projects', JSON.stringify(projects));
+                    renderProjects();
+                }
+            };
+
+            // ========== العناية الشخصية ==========
+            function renderSelfCare() {
+                const list = document.getElementById('selfCareList');
+                if (!list) return;
+                list.innerHTML = '';
+                selfCare.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `
+                        <span>${item.name}</span>
+                        <button class="habit-check ${item.doneToday ? 'active' : ''}" onclick="toggleSelfCare(${index})">${item.doneToday ? '✔️' : '⭕'}</button>
+                        <button class="delete-btn" onclick="deleteSelfCare(${index})">🗑️</button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            window.toggleSelfCare = function(index) {
+                selfCare[index].doneToday = !selfCare[index].doneToday;
+                localStorage.setItem('selfCare', JSON.stringify(selfCare));
+                renderSelfCare();
+            };
+            window.deleteSelfCare = function(index) {
+                selfCare.splice(index, 1);
+                localStorage.setItem('selfCare', JSON.stringify(selfCare));
+                renderSelfCare();
+            };
+
+            // ========== اليوميات ==========
+            function renderDiary() {
+                const dateInput = document.getElementById('diaryDate');
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+                const entry = diaries[today] || '';
+                document.getElementById('diaryEntry').value = entry;
+                const list = document.getElementById('diaryEntriesList');
+                list.innerHTML = '';
+                Object.keys(diaries).sort().reverse().slice(0, 5).forEach(date => {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.innerHTML = `<span>${date}: ${diaries[date].substring(0,30)}...</span>`;
+                    list.appendChild(div);
+                });
+            }
+
+            // ========== الرسوم البيانية ==========
+            function updateCharts() {
+                const ctxHabits = document.getElementById('habitsChart')?.getContext('2d');
+                if (ctxHabits) {
+                    if (habitsChart) habitsChart.destroy();
+                    const labels = [];
+                    const data = [];
+                    for (let i = 6; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        const dateStr = d.toISOString().split('T')[0];
+                        labels.push(dateStr.slice(5));
+                        let count = 0;
+                        habits.forEach(h => {
+                            if (h.logs && h.logs.includes(dateStr)) count++;
+                        });
+                        data.push(count);
+                    }
+                    habitsChart = new Chart(ctxHabits, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'عدد العادات المنجزة',
+                                data: data,
+                                borderColor: '#d4af37',
+                                backgroundColor: 'rgba(212,175,55,0.2)',
+                            }]
+                        },
+                        options: { responsive: true }
+                    });
+                }
+
+                const ctxExpense = document.getElementById('expenseChart')?.getContext('2d');
+                if (ctxExpense) {
+                    if (expenseChart) expenseChart.destroy();
+                    const expenseData = transactions.filter(t => t.type === 'مصروف').slice(-5);
+                    expenseChart = new Chart(ctxExpense, {
+                        type: 'doughnut',
+                        data: {
+                            labels: expenseData.map(t => t.desc),
+                            datasets: [{
+                                data: expenseData.map(t => t.amount),
+                                backgroundColor: ['#ffb0b0', '#ffd966', '#a0c0e0', '#c0a0e0', '#a0e0c0']
+                            }]
+                        }
+                    });
+                }
+
+                const ctxGoal = document.getElementById('goalChart')?.getContext('2d');
+                if (ctxGoal) {
+                    if (goalChart) goalChart.destroy();
+                    goalChart = new Chart(ctxGoal, {
+                        type: 'bar',
+                        data: {
+                            labels: ['الحالي', 'المتبقي'],
+                            datasets: [{
+                                data: [goal.current, Math.max(0, goal.target - goal.current)],
+                                backgroundColor: ['#d4af37', '#ffb0b0']
+                            }]
+                        }
+                    });
+                }
+            }
+
+            // ======================== أحداث الإدخال ========================
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('addTaskBtn')?.addEventListener('click', () => {
+                    const input = document.getElementById('taskInput');
+                    if (input.value.trim()) {
+                        tasks.push({ text: input.value.trim(), done: false });
+                        saveTasks();
+                        renderTasks();
+                        input.value = '';
+                    }
+                });
+
+                document.getElementById('addQuickHabitBtn')?.addEventListener('click', () => {
+                    const input = document.getElementById('quickHabitInput');
+                    if (input.value.trim()) {
+                        quickHabits.push({ name: input.value.trim(), done: false });
+                        saveQuickHabits();
+                        renderQuickHabits();
+                        input.value = '';
+                    }
+                });
+
+                document.getElementById('saveNoteBtn')?.addEventListener('click', () => {
+                    note = document.getElementById('noteContent').value;
+                    localStorage.setItem('note', note);
+                    alert('تم حفظ الملاحظة');
+                });
+
+                document.getElementById('addIncomeBtn')?.addEventListener('click', () => {
+                    const val = parseFloat(document.getElementById('incomeInput').value);
+                    if (!isNaN(val) && val > 0) {
+                        balance += val;
+                        transactions.push({ desc: 'دخل', amount: val, type: 'دخل' });
+                        saveBudget();
+                        renderBudget();
+                        document.getElementById('incomeInput').value = '';
+                    }
+                });
+
+                document.getElementById('addExpenseBtn')?.addEventListener('click', () => {
+                    const val = parseFloat(document.getElementById('expenseInput').value);
+                    if (!isNaN(val) && val > 0) {
+                        balance -= val;
+                        transactions.push({ desc: 'مصروف', amount: val, type: 'مصروف' });
+                        saveBudget();
+                        renderBudget();
+                        document.getElementById('expenseInput').value = '';
+                    }
+                });
+
+                document.getElementById('updateGoalBtn')?.addEventListener('click', () => {
+                    goal.name = document.getElementById('goalName').value;
+                    goal.target = parseFloat(document.getElementById('goalTarget').value) || 0;
+                    goal.current = parseFloat(document.getElementById('goalCurrent').value) || 0;
+                    saveGoal();
+                    renderGoal();
+                    updateCharts();
+                });
+
+                document.getElementById('addEventBtn')?.addEventListener('click', () => {
+                    const date = document.getElementById('eventDate').value;
+                    const title = document.getElementById('eventTitle').value;
+                    const repeat = document.getElementById('eventRepeat').value;
+                    if (date && title) {
+                        events.push({ date, title, repeat });
+                        localStorage.setItem('events', JSON.stringify(events));
+                        renderEvents();
+                        renderCalendar();
+                        document.getElementById('eventTitle').value = '';
+                    }
+                });
+
+                document.getElementById('addRecurringTaskBtn')?.addEventListener('click', () => {
+                    const title = document.getElementById('recurringTaskInput').value;
+                    const freq = document.getElementById('recurringTaskFreq').value;
+                    if (title) {
+                        recurringTasks.push({ title, frequency: freq, lastDone: null });
+                        localStorage.setItem('recurringTasks', JSON.stringify(recurringTasks));
+                        renderRecurringTasks();
+                        document.getElementById('recurringTaskInput').value = '';
+                    }
+                });
+
+                document.getElementById('addHabitBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('habitNameInput').value;
+                    const period = document.getElementById('habitPeriod').value;
+                    if (name) {
+                        habits.push({ name, period, logs: [] });
+                        localStorage.setItem('habits', JSON.stringify(habits));
+                        renderHabitsFull();
+                        document.getElementById('habitNameInput').value = '';
+                    }
+                });
+
+                document.getElementById('addBookBtn')?.addEventListener('click', () => {
+                    const title = document.getElementById('bookTitle').value;
+                    const status = document.getElementById('bookStatus').value;
+                    if (title) {
+                        books.push({ title, status });
+                        localStorage.setItem('books', JSON.stringify(books));
+                        renderBooks();
+                        document.getElementById('bookTitle').value = '';
+                    }
+                });
+
+                document.getElementById('addMovieBtn')?.addEventListener('click', () => {
+                    const title = document.getElementById('movieTitle').value;
+                    const status = document.getElementById('movieStatus').value;
+                    if (title) {
+                        movies.push({ title, status });
+                        localStorage.setItem('movies', JSON.stringify(movies));
+                        renderMovies();
+                        document.getElementById('movieTitle').value = '';
+                    }
+                });
+
+                document.getElementById('addProjectBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('projectName').value;
+                    if (name) {
+                        projects.push({ name, tasks: [] });
+                        localStorage.setItem('projects', JSON.stringify(projects));
+                        renderProjects();
+                        document.getElementById('projectName').value = '';
+                    }
+                });
+
+                document.getElementById('addSelfCareBtn')?.addEventListener('click', () => {
+                    const name = document.getElementById('selfCareInput').value;
+                    if (name) {
+                        selfCare.push({ name, doneToday: false });
+                        localStorage.setItem('selfCare', JSON.stringify(selfCare));
+                        renderSelfCare();
+                        document.getElementById('selfCareInput').value = '';
+                    }
+                });
+
+                document.getElementById('saveDiaryBtn')?.addEventListener('click', () => {
+                    const date = document.getElementById('diaryDate').value;
+                    const entry = document.getElementById('diaryEntry').value;
+                    diaries[date] = entry;
+                    localStorage.setItem('diaries', JSON.stringify(diaries));
+                    renderDiary();
+                    alert('تم حفظ اليومية');
+                });
+
+                document.getElementById('exportDataBtn')?.addEventListener('click', () => {
+                    const data = {
+                        tasks, quickHabits, note, balance, transactions, goal,
+                        events, recurringTasks, habits, books, movies, projects,
+                        selfCare, diaries
+                    };
+                    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'my_life_backup.json';
+                    a.click();
+                });
+
+                document.getElementById('importDataBtn')?.addEventListener('click', () => {
+                    document.getElementById('importFile').click();
+                });
+                document.getElementById('importFile')?.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            try {
+                                const data = JSON.parse(ev.target.result);
+                                tasks = data.tasks || [];
+                                quickHabits = data.quickHabits || [];
+                                note = data.note || '';
+                                balance = data.balance || 0;
+                                transactions = data.transactions || [];
+                                goal = data.goal || { name: 'توفير مبلغ', target: 1000, current: 0 };
+                                events = data.events || [];
+                                recurringTasks = data.recurringTasks || [];
+                                habits = data.habits || [];
+                                books = data.books || [];
+                                movies = data.movies || [];
+                                projects = data.projects || [];
+                                selfCare = data.selfCare || [];
+                                diaries = data.diaries || {};
+
+                                localStorage.setItem('tasks', JSON.stringify(tasks));
+                                localStorage.setItem('quickHabits', JSON.stringify(quickHabits));
+                                localStorage.setItem('note', note);
+                                localStorage.setItem('balance', balance);
+                                localStorage.setItem('transactions', JSON.stringify(transactions));
+                                localStorage.setItem('goal', JSON.stringify(goal));
+                                localStorage.setItem('events', JSON.stringify(events));
+                                localStorage.setItem('recurringTasks', JSON.stringify(recurringTasks));
+                                localStorage.setItem('habits', JSON.stringify(habits));
+                                localStorage.setItem('books', JSON.stringify(books));
+                                localStorage.setItem('movies', JSON.stringify(movies));
+                                localStorage.setItem('projects', JSON.stringify(projects));
+                                localStorage.setItem('selfCare', JSON.stringify(selfCare));
+                                localStorage.setItem('diaries', JSON.stringify(diaries));
+
+                                loadAllData();
+                                alert('تم الاستيراد بنجاح');
+                            } catch (ex) {
+                                alert('ملف غير صالح');
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                });
+
+                document.getElementById('changePasswordBtn')?.addEventListener('click', () => {
+                    const newPwd = document.getElementById('newPassword').value;
+                    if (newPwd) {
+                        savedPassword = newPwd;
+                        localStorage.setItem(PASSWORD_KEY, newPwd);
+                        alert('تم تغيير كلمة المرور');
+                    }
+                });
+
+                // أحداث القائمة الجانبية
+                document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const tabId = btn.getAttribute('data-tab');
+                        document.querySelectorAll('.dashboard').forEach(d => d.classList.remove('active'));
+                        document.getElementById(`tab-${tabId}`).classList.add('active');
+                        // تحديث الرسوم البيانية عند التبديل إلى التحليلات
+                        if (tabId === 'analytics') updateCharts();
+                    });
+                });
+            });
+
+            // التحقق من الجلسة عند التحميل
+            checkStoredLogin();
+        })();
+    </script>
+</body>
+</html>
